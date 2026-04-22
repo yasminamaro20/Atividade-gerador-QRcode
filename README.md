@@ -19,7 +19,3 @@ Um gerador de QR Code minimalista e elegante com design que referencia as cores 
 ## 🌐 Deploy
 
 Este projeto está configurado para deploy no Vercel.
-
-## 📋 Licença
-
-MIT
