@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador QR Code - SENAI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --senai-red: #E31C1C;
+            --senai-dark: #1A1A1A;
+            --senai-gray: #F5F5F5;
+            --senai-white: #FFFFFF;
+            --senai-accent: #FF3333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #F8F8F8 0%, #FFFFFF 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: var(--senai-white);
+            padding: 1.5rem 2rem;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--senai-red);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: white;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--senai-dark);
+        }
+
+        .logo-text span {
+            color: var(--senai-red);
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .container {
+            background: var(--senai-white);
+            border-radius: 24px;
+            box-shadow: 0 10px 60px rgba(0, 0, 0, 0.08);
+            padding: 3rem;
+            max-width: 480px;
+            width: 100%;
+        }
+
+        .title {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .title h1 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--senai-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .title p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--senai-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            border: 2px solid #E8E8E8;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: var(--senai-gray);
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--senai-red);
+            background: var(--senai-white);
+            box-shadow: 0 0 0 4px rgba(227, 28, 28, 0.1);
+        }
+
+        .input-group input::placeholder {
+            color: #999;
+        }
+
+        .btn-generate {
+            width: 100%;
+            padding: 1rem;
+            background: var(--senai-red);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-generate:hover {
+            background: var(--senai-accent);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(227, 28, 28, 0.3);
+        }
+
+        .btn-generate:active {
+            transform: translateY(0);
+        }
+
+        .qr-result {
+            margin-top: 2rem;
+            text-align: center;
+            display: none;
+        }
+
+        .qr-result.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .qr-container {
+            background: var(--senai-gray);
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        #qrcode {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #qrcode img {
+            border-radius: 8px;
+        }
+
+        .qr-link {
+            font-size: 0.85rem;
+            color: #666;
+            word-break: break-all;
+            padding: 0.75rem;
+            background: var(--senai-gray);
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        .btn-download {
+            margin-top: 1rem;
+            padding: 0.75rem 1.5rem;
+            background: var(--senai-dark);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-download:hover {
+            background: #333;
+            transform: translateY(-2px);
+        }
+
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: #999;
+            font-size: 0.8rem;
+        }
+
+        footer a {
+            color: var(--senai-red);
+            text-decoration: none;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 2rem 1.5rem;
+            }
+
+            .title h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <div class="logo-icon">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M3 11h8V3H3v8zm2-6h4v4H5V5zm8-2v8h8V3h-8zm6 6h-4V5h4v4zM3 21h8v-8H3v8zm2-6h4v4H5v-4zm13 2h-2v4h2v-4zm2-2h-4v6h4v-6zm2 4h2v2h-2v-2zm-2 2h2v2h-2v-2zm2-4h2v2h-2v-2zm-4 4h2v2h-2v-2z"/>
+                </svg>
+            </div>
+            <div class="logo-text">QR<span>Code</span></div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div class="title">
+                <h1>Gerador de QR Code</h1>
+                <p>Crie códigos QR para seus links instantaneamente</p>
+            </div>
+
+            <div class="input-group">
+                <label for="urlInput">Cole seu link aqui</label>
+                <input type="url" id="urlInput" placeholder="https://exemplo.com" autocomplete="off">
+            </div>
+
+            <button class="btn-generate" onclick="generateQR()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="3" height="3"></rect>
+                    <line x1="21" y1="14" x2="21" y2="21"></line>
+                    <line x1="14" y1="21" x2="21" y2="21"></line>
+                </svg>
+                Gerar QR Code
+            </button>
+
+            <div class="qr-result" id="qrResult">
+                <div class="qr-container">
+                    <div id="qrcode"></div>
+                </div>
+                <div class="qr-link" id="qrLink"></div>
+                <button class="btn-download" onclick="downloadQR()">Baixar QR Code</button>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        Desenvolvido com <span style="color: var(--senai-red);">♥</span> pelo <strong>SENAI</strong>
+    </footer>
+
+    <script>
+        let qrCodeInstance = null;
+
+        function generateQR() {
+            const urlInput = document.getElementById('urlInput');
+            const qrResult = document.getElementById('qrResult');
+            const qrLink = document.getElementById('qrLink');
+            const url = urlInput.value.trim();
+
+            if (!url) {
+                urlInput.focus();
+                urlInput.style.borderColor = 'var(--senai-red)';
+                setTimeout(() => {
+                    urlInput.style.borderColor = '#E8E8E8';
+                }, 2000);
+                return;
+            }
+
+            // Validar URL
+            try {
+                new URL(url);
+            } catch (e) {
+                urlInput.value = '';
+                urlInput.placeholder = 'URL inválida. Digite um link válido.';
+                urlInput.style.borderColor = 'var(--senai-red)';
+                setTimeout(() => {
+                    urlInput.style.borderColor = '#E8E8E8';
+                    urlInput.placeholder = 'https://exemplo.com';
+                }, 3000);
+                return;
+            }
+
+            // Limpar QR anterior
+            const qrcodeDiv = document.getElementById('qrcode');
+            qrcodeDiv.innerHTML = '';
+
+            // Gerar novo QR Code
+            qrCodeInstance = new QRCode(qrcodeDiv, {
+                text: url,
+                width: 200,
+                height: 200,
+                colorDark: '#1A1A1A',
+                colorLight: '#FFFFFF',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
+            qrLink.textContent = url;
+            qrResult.classList.add('show');
+        }
+
+        function downloadQR() {
+            const qrcodeDiv = document.getElementById('qrcode');
+            const img = qrcodeDiv.querySelector('img');
+
+            if (img && img.src) {
+                const link = document.createElement('a');
+                link.href = img.src;
+                link.download = 'qrcode-senai.png';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
+
+        // Gerar ao pressionar Enter
+        document.getElementById('urlInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                generateQR();
+            }
+        });
+    </script>
+</body>
+</html>
